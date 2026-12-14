@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
-<meta name="app-build" content="5155679e1a">
+<meta name="app-build" content="68a4f8c375">
 <title>Пространство дизайна — THE CULTT</title>
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -23,6 +23,7 @@
 --font-family-sans: "Manrope", sans-serif;
 --text-display-size: 36px; --text-display-line-height: 40px; --text-display-weight: 300; --text-display-letter-spacing: -0.02em;
 --text-heading-s-size: 16px; --text-heading-s-line-height: 24px; --text-heading-s-weight: 400;
+--text-body-size: 14px; --text-body-line-height: 20px; --text-body-weight: 400;
 --text-body-s-size: 13px; --text-body-s-line-height: 18px; --text-body-s-weight: 400;
 --space-4: 4px; --space-8: 8px; --space-12: 12px; --space-16: 16px; --space-24: 24px; --space-32: 32px; --space-48: 48px; --space-64: 64px; --space-96: 96px;
 --layout-mobile-page-margin: var(--space-24);
@@ -33,8 +34,8 @@
 --corner-shape-continuous: superellipse(1.75);
 --hub-page: var(--color-white);
 --hub-panel: var(--color-grey-2);
---hub-panel-radius: 16px;
---hub-screen-radius: 24px;
+--hub-panel-radius: 12px;
+--hub-screen-radius: 14px;
 --hub-screen-edge: rgb(17 17 17 / 0.06);
 --hub-screen-shadow: 0 10px 28px -12px rgb(17 17 17 / 0.18);
 --hub-press-scale: 0.97;
@@ -86,7 +87,9 @@ list-style: none;
 margin: 0;
 padding: 0;
 display: grid;
-gap: var(--space-48);
+grid-template-columns: repeat(2, minmax(0, 1fr));
+column-gap: var(--space-16);
+row-gap: var(--space-32);
 }
 .project {
 display: block;
@@ -120,10 +123,10 @@ transition: transform 420ms var(--motion-easing-standard);
 }
 .project__name {
 display: block;
-margin-top: var(--space-16);
-font-size: var(--text-heading-s-size);
-line-height: var(--text-heading-s-line-height);
-font-weight: var(--text-heading-s-weight);
+margin-top: var(--space-12);
+font-size: var(--text-body-size);
+line-height: var(--text-body-line-height);
+font-weight: var(--text-body-weight);
 }
 .project__description {
 display: block;
@@ -153,7 +156,14 @@ calc(env(safe-area-inset-right, 0px) + var(--layout-desktop-page-margin))
 var(--space-96)
 calc(env(safe-area-inset-left, 0px) + var(--layout-desktop-page-margin));
 }
+:root { --hub-panel-radius: 16px; --hub-screen-radius: 24px; }
 .hub-header { margin-bottom: var(--space-64); }
+.project__name {
+margin-top: var(--space-16);
+font-size: var(--text-heading-s-size);
+line-height: var(--text-heading-s-line-height);
+font-weight: var(--text-heading-s-weight);
+}
 .hub-title { margin-top: var(--space-64); }
 .projects {
 grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
@@ -177,15 +187,15 @@ row-gap: var(--space-64);
 <main>
 <ul class="projects" role="list">
 <li><a class="project" href="https://timroadgo-gif.github.io/cultt-mobile-catalog/" data-project="catalog">
-<span class="project__panel ds-corner"><img class="project__screen ds-corner" data-corner-edges="top" src="previews/catalog-480.webp?v=4b8473bbf8" srcset="previews/catalog-480.webp?v=4b8473bbf8 480w, previews/catalog-720.webp?v=0ac5903fea 720w" sizes="(min-width: 768px) 260px, calc((100vw - 48px) * 0.66)" width="480" height="837" alt="" decoding="async" loading="eager" fetchpriority="high"></span>
+<span class="project__panel ds-corner"><img class="project__screen ds-corner" data-corner-edges="top" src="previews/catalog-480.webp?v=4b8473bbf8" srcset="previews/catalog-480.webp?v=4b8473bbf8 480w, previews/catalog-720.webp?v=0ac5903fea 720w" sizes="(min-width: 768px) 260px, calc((100vw - 64px) * 0.33)" width="480" height="837" alt="" decoding="async" loading="eager" fetchpriority="high"></span>
 <span class="project__name">Каталог</span>
 </a></li>
 <li><a class="project" href="https://timroadgo-gif.github.io/cultt-product-card/#/product" data-project="product">
-<span class="project__panel ds-corner"><img class="project__screen ds-corner" data-corner-edges="top" src="previews/product-480.webp?v=9a635084e6" srcset="previews/product-480.webp?v=9a635084e6 480w, previews/product-720.webp?v=080eab4ecc 720w" sizes="(min-width: 768px) 260px, calc((100vw - 48px) * 0.66)" width="480" height="837" alt="" decoding="async" loading="eager"></span>
+<span class="project__panel ds-corner"><img class="project__screen ds-corner" data-corner-edges="top" src="previews/product-480.webp?v=9a635084e6" srcset="previews/product-480.webp?v=9a635084e6 480w, previews/product-720.webp?v=080eab4ecc 720w" sizes="(min-width: 768px) 260px, calc((100vw - 64px) * 0.33)" width="480" height="837" alt="" decoding="async" loading="eager" fetchpriority="high"></span>
 <span class="project__name">Карточка товара</span>
 </a></li>
 <li><a class="project" href="https://timroadgo-gif.github.io/cultt-checkout-ios/" data-project="checkout">
-<span class="project__panel ds-corner"><img class="project__screen ds-corner" data-corner-edges="top" src="previews/checkout-480.webp?v=b936ff61e4" srcset="previews/checkout-480.webp?v=b936ff61e4 480w, previews/checkout-720.webp?v=a6233642f1 720w" sizes="(min-width: 768px) 260px, calc((100vw - 48px) * 0.66)" width="480" height="837" alt="" decoding="async" loading="lazy"></span>
+<span class="project__panel ds-corner"><img class="project__screen ds-corner" data-corner-edges="top" src="previews/checkout-480.webp?v=b936ff61e4" srcset="previews/checkout-480.webp?v=b936ff61e4 480w, previews/checkout-720.webp?v=a6233642f1 720w" sizes="(min-width: 768px) 260px, calc((100vw - 64px) * 0.33)" width="480" height="837" alt="" decoding="async" loading="eager"></span>
 <span class="project__name">Корзина и оформление заказа</span>
 </a></li>
 </ul>
