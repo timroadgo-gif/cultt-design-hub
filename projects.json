@@ -1,0 +1,20 @@
+[
+  {
+    "id": "catalog",
+    "name": "Каталог",
+    "description": null,
+    "url": "https://timroadgo-gif.github.io/cultt-mobile-catalog/"
+  },
+  {
+    "id": "product",
+    "name": "Карточка товара",
+    "description": null,
+    "url": "https://timroadgo-gif.github.io/cultt-product-card/#/product"
+  },
+  {
+    "id": "checkout",
+    "name": "Корзина и оформление заказа",
+    "description": null,
+    "url": "https://timroadgo-gif.github.io/cultt-checkout-ios/"
+  }
+]
