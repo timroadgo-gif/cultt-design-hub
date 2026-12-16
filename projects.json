@@ -3,13 +3,13 @@
     "id": "catalog",
     "name": "Каталог",
     "description": null,
-    "url": "https://timroadgo-gif.github.io/cultt-mobile-catalog/"
+    "url": "https://timroadgo-gif.github.io/cultt-mobile-catalog/#/index"
   },
   {
     "id": "product",
     "name": "Карточка товара",
     "description": null,
-    "url": "https://timroadgo-gif.github.io/cultt-product-card/#/product"
+    "url": "https://timroadgo-gif.github.io/cultt-product-card/"
   },
   {
     "id": "checkout",

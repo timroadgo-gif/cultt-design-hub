@@ -6,12 +6,98 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
-<meta name="app-build" content="68a4f8c375">
+<meta name="app-build" content="2abb081e0a">
 <title>Пространство дизайна — THE CULTT</title>
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* cultt-nav — общая конвенция навигации «Пространство дизайна» ↔ прототипы THE CULTT.
+   Канон: cultt-design-hub/shared/cultt-nav.js. В прототипах — ТОЧНАЯ копия, встроенная классическим <script> в <head>
+   (до любых модулей): npm test хаба сверяет копии. Не рантайм и не роутер — ~2 КБ поверх History API.
+
+   Подключение: <script src=".../cultt-nav.js"> первым в <head> + cultt-nav.css; страница, которая рисует экран
+   скриптом, добавляет <meta name="cultt-nav-ready" content="<CSS-селектор готового экрана>"> и по возможности
+   blocking="render" на свой модульный скрипт в <head> (Chrome: первый кадр ждёт готовый экран).
+   При загрузке:  • если документ открыт из хаба (та же вкладка), первая запись истории получает флаг culttHubEntry;
+                  • межстраничный View Transition получает направление: тип cultt-forward или cultt-back (CSS — cultt-nav.css).
+   API (window.culttNav):
+     backToHub()     — «Назад» с корневого экрана прототипа: шаг назад, если хаб прямо позади (bfcache: прокрутка
+                       и состояние хаба целы); иначе переход к записи хаба (Navigation API); иначе — адрес хаба.
+     withHubMark(s)  — state для replaceState на текущей записи с сохранением флага.
+     isHubEntry()    — текущая запись открыта из хаба.
+     hubUrl()        — адрес хаба (/cultt-design-hub/ того же origin). */
+(function () {
+  if (window.culttNav) return;
+  var HUB_PATH = '/cultt-design-hub/';
+  var MARK = 'culttHubEntry';
+  var DIR_KEY = 'cultt-nav:direction';
+  function hubUrl() { return new URL(HUB_PATH, location.origin).href; }
+  function isHub(url) { try { var u = new URL(url); return u.origin === location.origin && u.pathname.indexOf(HUB_PATH) === 0; } catch (e) { return false; } }
+  function asObject(s) { return s && typeof s === 'object' ? s : {}; }
+  function isHubEntry() { return !!(history.state && history.state[MARK]); }
+  function withHubMark(state) {
+    if (arguments.length === 0) state = history.state;
+    if (!isHubEntry()) return state;
+    var next = Object.assign({}, asObject(state)); next[MARK] = true; return next;
+  }
+  function hint(dir) { try { sessionStorage.setItem(DIR_KEY, dir); } catch (e) {} }
+  function backToHub() {
+    hint('back');
+    if (isHubEntry()) { history.back(); return; }
+    var nav = window.navigation;
+    if (nav && nav.entries && nav.currentEntry) {
+      var before = nav.entries().slice(0, nav.currentEntry.index);
+      for (var i = before.length - 1; i >= 0; i--) if (isHub(before[i].url)) { nav.traverseTo(before[i].key); return; }
+    }
+    location.assign(hubUrl());
+  }
+
+  // Флаг входа из хаба: только для нового документа (reload / back_forward сохраняют свой history.state).
+  var entry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if ((!entry || entry.type === 'navigate') && isHub(document.referrer) && !isHub(location.href)) {
+    var marked = Object.assign({}, asObject(history.state)); marked[MARK] = true;
+    history.replaceState(marked, '');
+  }
+
+  // Без Navigation API (Safari < 26.2): возврат из bfcache = «назад» (pageshow приходит раньше pagereveal).
+  var restored = false;
+  addEventListener('pageshow', function (event) { restored = event.persisted; });
+
+  // Направление перехода. Назад = явный backToHub() или обход истории к более ранней записи; иначе вперёд.
+  addEventListener('pagereveal', function (event) {
+    var hinted = null;
+    try { hinted = sessionStorage.getItem(DIR_KEY); sessionStorage.removeItem(DIR_KEY); } catch (e) {}
+    var transition = event.viewTransition;
+    if (!transition || !transition.types) return;
+    // Страница, которая рисует экран скриптом, называет признак готовности: <meta name="cultt-nav-ready" content="CSS">.
+    // Не готова к первому кадру (браузер без blocking="render") — переход пропускаем: лучше без анимации, чем въезд
+    // пустого экрана; старую страницу браузер держит до первой отрисовки новой.
+    var ready = document.querySelector('meta[name="cultt-nav-ready"]');
+    if (ready && ready.content && !document.querySelector(ready.content)) { transition.skipTransition(); return; }
+    var activation = window.navigation && window.navigation.activation;
+    var back;
+    if (hinted === 'back') back = true;
+    else if (activation && activation.navigationType === 'traverse' && activation.from && activation.entry) back = activation.entry.index < activation.from.index;
+    else if (activation) back = false;
+    else { var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; back = restored || !!(nav && nav.type === 'back_forward'); }
+    transition.types.add(back ? 'cultt-back' : 'cultt-forward');
+  });
+
+  window.culttNav = { backToHub: backToHub, withHubMark: withHubMark, isHubEntry: isHubEntry, hubUrl: hubUrl };
+})();
+</script>
 <style>
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+@keyframes cultt-nav-in-from-right { from { transform: translateX(100%); } }
+@keyframes cultt-nav-out-to-left { to { transform: translateX(-30%); } }
+@keyframes cultt-nav-out-to-right { to { transform: translateX(100%); } }
+@keyframes cultt-nav-in-from-left { from { transform: translateX(-30%); } }
+html:active-view-transition-type(cultt-forward)::view-transition-old(root) { animation: 380ms cubic-bezier(.32,.72,0,1) both cultt-nav-out-to-left; }
+html:active-view-transition-type(cultt-forward)::view-transition-new(root) { animation: 380ms cubic-bezier(.32,.72,0,1) both cultt-nav-in-from-right; }
+html:active-view-transition-type(cultt-back)::view-transition-old(root) { z-index: 1; animation: 340ms cubic-bezier(.32,.72,0,1) both cultt-nav-out-to-right; }
+html:active-view-transition-type(cultt-back)::view-transition-new(root) { animation: 340ms cubic-bezier(.32,.72,0,1) both cultt-nav-in-from-left; }
 @font-face { font-family: "Manrope"; font-weight: 300 500; font-display: block; src: url("fonts/manrope-cyrillic-wght-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: "Manrope"; font-weight: 300 500; font-display: block; src: url("fonts/manrope-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 :root {
@@ -186,11 +272,11 @@ row-gap: var(--space-64);
 </header>
 <main>
 <ul class="projects" role="list">
-<li><a class="project" href="https://timroadgo-gif.github.io/cultt-mobile-catalog/" data-project="catalog">
+<li><a class="project" href="https://timroadgo-gif.github.io/cultt-mobile-catalog/#/index" data-project="catalog">
 <span class="project__panel ds-corner"><img class="project__screen ds-corner" data-corner-edges="top" src="previews/catalog-480.webp?v=4b8473bbf8" srcset="previews/catalog-480.webp?v=4b8473bbf8 480w, previews/catalog-720.webp?v=0ac5903fea 720w" sizes="(min-width: 768px) 260px, calc((100vw - 64px) * 0.33)" width="480" height="837" alt="" decoding="async" loading="eager" fetchpriority="high"></span>
 <span class="project__name">Каталог</span>
 </a></li>
-<li><a class="project" href="https://timroadgo-gif.github.io/cultt-product-card/#/product" data-project="product">
+<li><a class="project" href="https://timroadgo-gif.github.io/cultt-product-card/" data-project="product">
 <span class="project__panel ds-corner"><img class="project__screen ds-corner" data-corner-edges="top" src="previews/product-480.webp?v=9a635084e6" srcset="previews/product-480.webp?v=9a635084e6 480w, previews/product-720.webp?v=080eab4ecc 720w" sizes="(min-width: 768px) 260px, calc((100vw - 64px) * 0.33)" width="480" height="837" alt="" decoding="async" loading="eager" fetchpriority="high"></span>
 <span class="project__name">Карточка товара</span>
 </a></li>
@@ -215,9 +301,10 @@ row-gap: var(--space-64);
   }, { passive: true });
   for (const type of ['pointerup', 'pointercancel', 'dragstart', 'blur']) addEventListener(type, release, { passive: true });
   addEventListener('pointermove', (e) => { if (pressed && !pressed.contains(e.target)) release(); }, { passive: true });
+  const crossDocumentTransitions = 'onpagereveal' in window && CSS.supports?.('selector(:active-view-transition-type(x))');
   addEventListener('click', (e) => {
     const link = e.target.closest?.('.project');
-    if (!link || !plain(e) || e.defaultPrevented) return;
+    if (crossDocumentTransitions || !link || !plain(e) || e.defaultPrevented) return;
     link.closest('li')?.classList.add('is-target');
     doc.classList.add('is-leaving');
   });
